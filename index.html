@@ -56,7 +56,7 @@ body[data-tab="stats"] .add{display:none}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:8px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
 
 .list{display:flex;flex-direction:column;gap:10px}
-.habit{display:grid;grid-template-columns:46px minmax(0,1fr) auto;grid-template-areas:"e i a" "w w w";column-gap:12px;row-gap:14px;align-items:center;background:var(--card);border-radius:20px;padding:14px;border:1px solid transparent;transition:background .3s,border-color .3s;cursor:pointer}
+.habit{display:grid;grid-template-columns:46px minmax(0,1fr) auto;grid-template-areas:"e i a" "w w w" "m m m";column-gap:12px;row-gap:14px;align-items:center;background:var(--card);border-radius:20px;padding:14px;border:1px solid transparent;transition:background .3s,border-color .3s;cursor:pointer}
 .habit .emoji{grid-area:e;width:46px;height:46px;border-radius:14px;background:var(--card2);display:grid;place-items:center;font-size:24px}
 .habit .info{grid-area:i;min-width:0}
 .name{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -66,9 +66,30 @@ body[data-tab="stats"] .add{display:none}
 .dot.on{background:var(--c);color:var(--c-on)}
 .dot.is-today{outline:1.5px solid var(--muted);outline-offset:2px}
 .habit.done .dot.is-today{outline-color:var(--c)}
+.month{grid-area:m;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--muted)}
+.month .mbar{flex:1;height:6px;border-radius:6px;background:var(--card2);overflow:hidden}
+.month .mbar i{display:block;height:100%;border-radius:6px;background:var(--c);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.month b{color:var(--text);font-variant-numeric:tabular-nums}
+.month b small{color:var(--muted);font-size:13px;font-weight:700}
 .check{grid-area:a;width:52px;height:52px;border-radius:50%;border:2.5px solid var(--line);color:transparent;display:grid;place-items:center;transition:background .2s,border-color .2s,color .2s}
 .check.on{background:var(--c);border-color:var(--c);color:var(--c-on)}
 .habit.done{background:linear-gradient(135deg,rgba(var(--c-rgb),.17),rgba(var(--c-rgb),.05));border-color:rgba(var(--c-rgb),.28)}
+.act{grid-area:a;display:flex;align-items:center;gap:8px}
+.minus{width:36px;height:36px;border-radius:50%;background:var(--card2);color:var(--muted);display:grid;place-items:center}
+.check .cnt{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+.habit[data-type="improve"] .check{color:var(--muted)}
+.habit[data-type="improve"] .check.on{color:var(--c-on)}
+.dot,.day{position:relative}
+.badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--text);color:#000;font-size:10.5px;font-weight:800;display:grid;place-items:center;line-height:1}
+.day.sel{outline:2px solid var(--accent);outline-offset:2px}
+.stepper{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border-radius:16px;background:var(--card2)}
+.stepper .sl{flex:1;min-width:0}
+.stepper .sl b{display:block;font-size:15px;font-weight:800}
+.stepper .sl span{font-size:12.5px;color:var(--muted);font-weight:600}
+.stepper button{width:42px;height:42px;border-radius:50%;background:var(--card);color:var(--text);display:grid;place-items:center}
+.stepper button:disabled{opacity:.35}
+.stepper button.plus{background:var(--accent);color:var(--on-accent)}
+.stepper .sv{min-width:30px;text-align:center;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 .pop{animation:pop .38s ease}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.2)}100%{transform:scale(1)}}
 
@@ -250,6 +271,8 @@ const TYPES = {
 };
 const ICON = {
   check: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  plus: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>',
+  minus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 12h12"/></svg>',
   back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   left: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   right: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>'
@@ -261,6 +284,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const pad = n => String(n).padStart(2, '0');
 const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const cnt = v => v === true ? 1 : Math.max(0, Math.floor(+v || 0));   // true (build) counts as 1
 const isKey = k => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k);
 const parse = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -297,51 +321,50 @@ function clean(h) {
   let type = h.type;
   if (type === 'quit') {
     // Older version stored slip days for quit habits. Every past day
-    // without a slip counts as a done day; today is left for you to tap.
+    // without a slip counts as done once; today is left for you to tap.
     const t = today();
-    for (let d = parse(start); d < t; d = addDays(d, 1)) { const k = key(d); if (!raw[k]) days[k] = true; }
+    for (let d = parse(start); d < t; d = addDays(d, 1)) { const k = key(d); if (!raw[k]) days[k] = 1; }
     type = 'improve';
     migrated = true;
-  } else if (type === 'build' || type === 'improve') {
-    for (const k in raw) if (isKey(k) && raw[k]) days[k] = true;
+  } else if (type === 'build') {
+    for (const k in raw) if (isKey(k) && cnt(raw[k])) days[k] = true;
+  } else if (type === 'improve') {
+    for (const k in raw) if (isKey(k) && cnt(raw[k])) days[k] = cnt(raw[k]);   // count of taps that day
   } else {
     return null;
   }
   return { id: String(h.id || uid()), type, name: h.name.slice(0, 40), emoji: h.emoji || '⭐', start, days };
 }
+
 let state = load();
 if (migrated) save();
 let tab = lsGet(TABKEY);
 if (tab === 'quit') tab = 'improve';
 if (!['build','improve','stats'].includes(tab)) tab = 'build';
-let openId = null, calMonth = null, form = null, popKey = null;
+let openId = null, calMonth = null, selDay = null, form = null, popKey = null;
 const find = id => state.habits.find(h => h.id === id);
 function save() { if (!lsSet(STORE, JSON.stringify(state))) toast('Could not save on this device'); }
 
 /* ---------- stats ---------- */
 function habitStats(h) {
   const t = today(), tk = key(t);
-  const ks = Object.keys(h.days).filter(k => h.days[k] && k <= tk).sort();
-  let d = h.days[tk] ? t : addDays(t, -1), cur = 0;
-  while (h.days[key(d)]) { cur++; d = addDays(d, -1); }
+  const ks = Object.keys(h.days).filter(k => cnt(h.days[k]) && k <= tk).sort();
+  let d = cnt(h.days[tk]) ? t : addDays(t, -1), cur = 0;
+  while (cnt(h.days[key(d)])) { cur++; d = addDays(d, -1); }
   let best = 0, run = 0, prev = null;
   for (const k of ks) { const dt = parse(k); run = (prev && diff(prev, dt) === 1) ? run + 1 : 1; if (run > best) best = run; prev = dt; }
   const first = (ks.length && ks[0] < h.start) ? ks[0] : h.start;
+  const todayN = cnt(h.days[tk]);
   let span = diff(parse(first), t) + 1;
-  if (!h.days[tk]) span--;                        // today still in progress
+  if (!todayN) span--;                            // today still in progress
   const rate = span > 0 ? Math.min(100, Math.round(ks.length / span * 100)) : null;
-  return { cur, best, rate, total: ks.length, doneToday: !!h.days[tk], first };
+  const sum = ks.reduce((a, k) => a + cnt(h.days[k]), 0);
+  return { cur, best, rate, total: ks.length, sum, todayN, doneToday: todayN > 0, first };
 }
-function rate30(hs) {
-  const t = today(); let possible = 0, done = 0;
-  for (let i = 0; i < 30; i++) {
-    const k = key(addDays(t, -i));
-    for (const h of hs) {
-      if (i === 0 && !h.days[k]) continue;
-      if (k >= h.start || h.days[k]) { possible++; if (h.days[k]) done++; }
-    }
-  }
-  return possible ? Math.round(done / possible * 100) : 0;
+// Build: number of days done in the month. Improve: total taps in the month.
+function monthDone(h, y, m) {
+  const p = `${y}-${pad(m + 1)}-`, tk = key(today());
+  return Object.keys(h.days).filter(k => k.startsWith(p) && k <= tk).reduce((a, k) => a + cnt(h.days[k]), 0);
 }
 
 /* ---------- main views ---------- */
@@ -370,24 +393,32 @@ function empty(emoji, title, text, btn) {
 function listView(type) {
   const hs = state.habits.filter(h => h.type === type);
   if (!hs.length) { const [e, t, x] = TYPES[type].empty; return installHint() + empty(e, t, x, 'Add a habit'); }
-  const tk = key(today());
-  const done = hs.filter(h => h.days[tk]).length, pct = Math.round(done / hs.length * 100);
-  const left = done === hs.length ? '<span><b>All done</b> today 🎉</span>' : `<span><b>${done}</b> of ${hs.length} done today</span>`;
-  return installHint() + `<div class="summary"><div class="sum-row">${left}<span class="pct">${pct}%</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>
-    <div class="list">${hs.map(habitCard).join('')}</div>`;
+  return installHint() + `<div class="list">${hs.map(habitCard).join('')}</div>`;
 }
 function habitCard(h) {
-  const s = habitStats(h), tk = key(today());
+  const s = habitStats(h), t = today(), tk = key(t), imp = h.type === 'improve';
   const dots = last7().map(d => {
-    const k = key(d);
-    return `<button class="dot${h.days[k] ? ' on' : ''}${k === tk ? ' is-today' : ''}" data-act="toggle" data-id="${h.id}" data-day="${k}" data-pop="${h.id}_${k}" aria-label="${fmtFull(d)}">${WD[wd(d)]}</button>`;
+    const k = key(d), n = cnt(h.days[k]);
+    const cls = `dot${n ? ' on' : ''}${k === tk ? ' is-today' : ''}`;
+    // Improve dots only show the count; change past days from the calendar.
+    return imp
+      ? `<span class="${cls}">${WD[wd(d)]}${n > 1 ? `<span class="badge">${n}</span>` : ''}</span>`
+      : `<button class="${cls}" data-act="toggle" data-id="${h.id}" data-day="${k}" data-pop="${h.id}_${k}" aria-label="${fmtFull(d)}">${WD[wd(d)]}</button>`;
   }).join('');
+  const monthStart = key(new Date(t.getFullYear(), t.getMonth(), 1));
+  const mDone = monthDone(h, t.getFullYear(), t.getMonth());
+  const mDays = diff(parse(s.first > monthStart ? s.first : monthStart), t) + 1;
+  const mPct = mDays > 0 ? Math.min(100, Math.round(mDone / mDays * 100)) : 0;
   const meta = s.cur ? `🔥 ${s.cur} day streak` : (s.best ? `Best streak ${plural(s.best, 'day')}` : 'No streak yet');
+  const action = imp
+    ? `<div class="act">${s.todayN ? `<button class="minus" data-act="dec" data-id="${h.id}" data-day="${tk}" aria-label="Remove one">${ICON.minus}</button>` : ''}<button class="check${s.todayN ? ' on' : ''}" data-act="inc" data-id="${h.id}" data-day="${tk}" data-pop="${h.id}_${tk}" aria-label="Add one for today">${s.todayN ? `<span class="cnt">${s.todayN}</span>` : ICON.plus}</button></div>`
+    : `<button class="check${s.doneToday ? ' on' : ''}" data-act="toggle" data-id="${h.id}" data-day="${tk}" data-pop="${h.id}_${tk}" aria-label="Mark today done">${ICON.check}</button>`;
   return `<article class="habit${s.doneToday ? ' done' : ''}" data-type="${h.type}" data-act="open" data-id="${h.id}">
     <div class="emoji">${esc(h.emoji)}</div>
     <div class="info"><div class="name">${esc(h.name)}</div><div class="meta">${meta}</div></div>
-    <button class="check${s.doneToday ? ' on' : ''}" data-act="toggle" data-id="${h.id}" data-day="${tk}" data-pop="${h.id}_${tk}" aria-label="Mark today done">${ICON.check}</button>
+    ${action}
     <div class="week">${dots}</div>
+    <div class="month"><span>${MONTHS[t.getMonth()]}</span><div class="mbar"><i style="width:${mPct}%"></i></div><b>${mDone}<small> of ${plural(mDays, 'day')}</small></b></div>
   </article>`;
 }
 
@@ -395,15 +426,8 @@ function habitCard(h) {
 function statsView() {
   const groups = ['build', 'improve'].map(type => ({ type, hs: state.habits.filter(h => h.type === type) })).filter(g => g.hs.length);
   if (!groups.length) return empty('📊', 'No stats yet', 'Add a habit and your progress shows up here.', null) + backupCard();
-  const t = today(), tk = key(t);
-  let html = '<div class="sec-title">Overview</div><div class="tiles">';
-  for (const { type, hs } of groups) {
-    const doneToday = hs.filter(h => h.days[tk]).length;
-    html += `<div class="tile a" data-type="${type}"><div class="lbl">${TYPES[type].label}: done today</div><div class="val">${doneToday}<small>/ ${hs.length}</small></div></div>
-      <div class="tile a" data-type="${type}"><div class="lbl">${TYPES[type].label}: last 30 days</div><div class="val">${rate30(hs)}<small>%</small></div></div>`;
-  }
-  html += '</div>';
-
+  const t = today();
+  let html = '';
   for (const { type, hs } of groups) {
     const W = 18, start = addDays(monday(t), -7 * (W - 1));
     let cells = '';
@@ -411,23 +435,13 @@ function statsView() {
       const d = addDays(start, c * 7 + r), k = key(d);
       if (d > t) { cells += '<i class="fut"></i>'; continue; }
       let a = 0, dn = 0;
-      for (const h of hs) if (k >= h.start || h.days[k]) { a++; if (h.days[k]) dn++; }
-      const lv = dn === 0 ? 0 : Math.max(1, Math.ceil(dn / a * 4));
-      cells += `<i class="l${lv}"></i>`;
+      for (const h of hs) if (k >= h.start || cnt(h.days[k])) { a++; if (cnt(h.days[k])) dn++; }
+      cells += `<i class="l${dn === 0 ? 0 : dn === a ? 4 : 2}"></i>`;
     }
-    html += `<section class="sec" data-type="${type}"><h3>${TYPES[type].label} activity</h3><div class="sub">Last 18 weeks. Each column is a week, Monday on top.</div>
-      <div class="heat">${cells}</div>
-      <div class="heat-legend"><span>Less</span><i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>More</span></div></section>`;
+    const note = hs.length > 1 ? ' Lighter squares mean only some habits were done.' : '';
+    html += `<section class="sec" data-type="${type}"><h3>${TYPES[type].label} activity</h3><div class="sub">Last 18 weeks. Each column is a week, Monday on top.${note}</div>
+      <div class="heat">${cells}</div></section>`;
   }
-
-  const all = state.habits.map(h => { const s = habitStats(h); return { h, cur: s.cur, best: s.best }; })
-    .sort((a, b) => b.cur - a.cur || b.best - a.best);
-  const max = Math.max(1, ...all.map(x => x.best));
-  html += `<section class="sec"><h3>Current streaks</h3><div class="sub">Bar shows current streak against the best ever.</div><div class="rank">` +
-    all.map(({ h, cur, best }) => `<div class="rrow" data-type="${h.type}" data-act="open" data-id="${h.id}"><div class="re">${esc(h.emoji)}</div>
-        <div><div class="rn">${esc(h.name)}</div><div class="rb"><i style="width:${Math.round(cur / max * 100)}%"></i></div></div>
-        <div class="rv">${cur}<small>best ${best}</small></div></div>`).join('') + '</div></section>';
-
   return html + backupCard();
 }
 function backupCard() {
@@ -438,7 +452,7 @@ function backupCard() {
 /* ---------- detail page ---------- */
 function openDetail(id) {
   openId = id;
-  const t = today(); calMonth = new Date(t.getFullYear(), t.getMonth(), 1);
+  const t = today(); calMonth = new Date(t.getFullYear(), t.getMonth(), 1); selDay = key(t);
   renderDetail();
   const el = $('#detail'); el.scrollTop = 0;
   requestAnimationFrame(() => el.classList.add('open'));
@@ -452,22 +466,28 @@ function refreshDetail() { if (openId) renderDetail(); }
 function renderDetail() {
   const h = find(openId);
   if (!h) { closeDetail(); return; }
-  const el = $('#detail'), top = el.scrollTop, T = TYPES[h.type], s = habitStats(h), tk = key(today());
+  const el = $('#detail'), top = el.scrollTop, T = TYPES[h.type], s = habitStats(h), tk = key(today()), imp = h.type === 'improve';
   el.dataset.type = h.type;
+  const mainBtn = imp
+    ? `<button class="big-btn" data-act="inc" data-id="${h.id}" data-day="${tk}">${ICON.plus} Add one for today${s.todayN ? ` (${s.todayN} so far)` : ''}</button>`
+    : s.doneToday
+      ? `<button class="big-btn ghost" data-act="toggle" data-id="${h.id}" data-day="${tk}">${ICON.check} Done today, tap to undo</button>`
+      : `<button class="big-btn" data-act="toggle" data-id="${h.id}" data-day="${tk}">${ICON.check} Mark today as done</button>`;
+  const lastTile = imp
+    ? `<div class="tile"><div class="lbl">Total count</div><div class="val">${s.sum}</div></div>`
+    : `<div class="tile"><div class="lbl">Total done</div><div class="val">${s.total}<small>${s.total === 1 ? 'day' : 'days'}</small></div></div>`;
   el.innerHTML = `<div class="page-inner">
     <div class="page-top"><button class="icon-btn" data-act="close" aria-label="Back">${ICON.back}</button>
       <div class="ttl">${T.label}</div>
       <button class="text-btn" data-act="edit" data-id="${h.id}">Edit</button></div>
     <div class="hero"><div class="hero-emoji">${esc(h.emoji)}</div><h2>${esc(h.name)}</h2>
       <div class="chip">${T.verb} since ${fmtFull(parse(s.first))}</div></div>
-    ${s.doneToday
-      ? `<button class="big-btn ghost" data-act="toggle" data-id="${h.id}" data-day="${tk}">${ICON.check} Done today, tap to undo</button>`
-      : `<button class="big-btn" data-act="toggle" data-id="${h.id}" data-day="${tk}">${ICON.check} Mark today as done</button>`}
+    ${mainBtn}
     <div class="tiles">
       <div class="tile a"><div class="lbl">Current streak</div><div class="val">${s.cur}<small>${s.cur === 1 ? 'day' : 'days'}</small></div></div>
       <div class="tile"><div class="lbl">Best streak</div><div class="val">${s.best}<small>${s.best === 1 ? 'day' : 'days'}</small></div></div>
       <div class="tile"><div class="lbl">Completion rate</div><div class="val">${s.rate === null ? '–' : s.rate}<small>${s.rate === null ? '' : '%'}</small></div></div>
-      <div class="tile"><div class="lbl">Total done</div><div class="val">${s.total}<small>${s.total === 1 ? 'day' : 'days'}</small></div></div></div>
+      ${lastTile}</div>
     <section class="sec">${calendarHTML(h)}</section>
     ${chartsHTML(h, s)}
   </div>`;
@@ -475,18 +495,32 @@ function renderDetail() {
   applyPop();
 }
 function calendarHTML(h) {
-  const t = today(), tk = key(t), y = calMonth.getFullYear(), mo = calMonth.getMonth();
+  const t = today(), tk = key(t), y = calMonth.getFullYear(), mo = calMonth.getMonth(), imp = h.type === 'improve';
   const offset = wd(new Date(y, mo, 1)), dim = new Date(y, mo + 1, 0).getDate();
   const canNext = y < t.getFullYear() || (y === t.getFullYear() && mo < t.getMonth());
   let cells = WD.map(w => `<div class="wh">${w}</div>`).join('');
   for (let i = 0; i < offset; i++) cells += '<span></span>';
   for (let d = 1; d <= dim; d++) {
-    const k = key(new Date(y, mo, d)), future = k > tk;
-    cells += `<button class="day${h.days[k] ? ' on' : ''}${k === tk ? ' today' : ''}"${future ? ' disabled' : ''} data-act="calday" data-day="${k}" data-pop="${h.id}_${k}">${d}</button>`;
+    const k = key(new Date(y, mo, d)), future = k > tk, n = cnt(h.days[k]);
+    let c = `day${n ? ' on' : ''}${k === tk ? ' today' : ''}`;
+    if (imp) {
+      if (k === selDay) c += ' sel';
+      cells += `<button class="${c}"${future ? ' disabled' : ''} data-act="calsel" data-day="${k}">${d}${n > 1 ? `<span class="badge">${n}</span>` : ''}</button>`;
+    } else {
+      cells += `<button class="${c}"${future ? ' disabled' : ''} data-act="calday" data-day="${k}" data-pop="${h.id}_${k}">${d}</button>`;
+    }
   }
-  return `<div class="cal-head"><button class="cal-nav" data-act="calprev" aria-label="Previous month">${ICON.left}</button>
+  const head = `<div class="cal-head"><button class="cal-nav" data-act="calprev" aria-label="Previous month">${ICON.left}</button>
     <b>${MONTHS[mo]} ${y}</b><button class="cal-nav" data-act="calnext"${canNext ? '' : ' disabled'} aria-label="Next month">${ICON.right}</button></div>
-    <div class="cal">${cells}</div><div class="legend"><span><i></i>Done</span><span>Tap a day to change it</span></div>`;
+    <div class="cal">${cells}</div>`;
+  if (!imp) return head + `<div class="legend"><span><i></i>Done ${plural(monthDone(h, y, mo), 'day')} in ${MONTHS[mo]}</span><span>Tap a day to change it</span></div>`;
+  const n = cnt(h.days[selDay]), sd = parse(selDay);
+  const label = selDay === tk ? 'Today' : `${DAYS[sd.getDay()].slice(0, 3)}, ${fmtShort(sd)}`;
+  return head + `<div class="legend"><span><i></i>${plural(monthDone(h, y, mo), 'time')} in ${MONTHS[mo]}</span><span>Tap a day, then use − and +</span></div>
+    <div class="stepper"><div class="sl"><b>${label}</b><span>${plural(n, 'time')}</span></div>
+      <button data-act="dec" data-id="${h.id}" data-day="${selDay}" aria-label="Remove one"${n ? '' : ' disabled'}>${ICON.minus}</button>
+      <div class="sv">${n}</div>
+      <button class="plus" data-act="inc" data-id="${h.id}" data-day="${selDay}" aria-label="Add one">${ICON.plus}</button></div>`;
 }
 function barsHTML(items, max) {
   return `<div class="bars">${items.map(it => {
@@ -495,20 +529,21 @@ function barsHTML(items, max) {
   }).join('')}</div>`;
 }
 function chartsHTML(h, s) {
-  const t = today(), m0 = monday(t), weeks = [];
+  const t = today(), m0 = monday(t), weeks = [], imp = h.type === 'improve';
   for (let i = 11; i >= 0; i--) {
     const ws = addDays(m0, -7 * i); let c = 0;
-    for (let j = 0; j < 7; j++) { const d = addDays(ws, j); if (d > t) break; if (h.days[key(d)]) c++; }
+    for (let j = 0; j < 7; j++) { const d = addDays(ws, j); if (d > t) break; c += cnt(h.days[key(d)]); }
     weeks.push({ v: c, ws });
   }
-  let html = `<section class="sec"><h3>Weekly progress</h3><div class="sub">Days done each week, last 12 weeks</div>${barsHTML(weeks, 7)}
+  const wMax = imp ? Math.max(7, ...weeks.map(w => w.v)) : 7;
+  let html = `<section class="sec"><h3>Weekly progress</h3><div class="sub">${imp ? 'Total count each week' : 'Days done each week'}, last 12 weeks</div>${barsHTML(weeks, wMax)}
     <div class="axis"><span>${fmtShort(weeks[0].ws)}</span><span>This week</span></div></section>`;
 
   const seen = [0,0,0,0,0,0,0], done = [0,0,0,0,0,0,0], tk = key(t);
   for (let d = parse(s.first); d <= t; d = addDays(d, 1)) {
-    const k = key(d);
-    if (k === tk && !h.days[k]) continue;
-    seen[wd(d)]++; if (h.days[k]) done[wd(d)]++;
+    const k = key(d), n = cnt(h.days[k]);
+    if (k === tk && !n) continue;
+    seen[wd(d)]++; if (n) done[wd(d)]++;
   }
   const items = seen.map((n, i) => { const p = n ? Math.round(done[i] / n * 100) : 0; return { v: p, show: n ? p + '%' : '' }; });
   html += `<section class="sec"><h3>By day of week</h3><div class="sub">How often you do it on each weekday</div>${barsHTML(items, 100)}
@@ -517,14 +552,23 @@ function chartsHTML(h, s) {
 }
 
 /* ---------- actions ---------- */
+// Build habits: one tap marks the day done, tapping again clears it.
 function toggleDay(id, k) {
-  const h = find(id); if (!h || k > key(today())) return;
+  const h = find(id); if (!h || h.type !== 'build' || k > key(today())) return;
   if (h.days[k]) delete h.days[k]; else h.days[k] = true;
   popKey = `${id}_${k}`;
   save(); render(); refreshDetail();
   popKey = null;
 }
-
+// Improve habits: every tap adds one; the minus button takes one away.
+function bump(id, k, delta) {
+  const h = find(id); if (!h || h.type !== 'improve' || k > key(today())) return;
+  const n = Math.max(0, cnt(h.days[k]) + delta);
+  if (n) h.days[k] = n; else delete h.days[k];
+  popKey = `${id}_${k}`;
+  save(); render(); refreshDetail();
+  popKey = null;
+}
 /* ---------- add / edit sheet ---------- */
 function openForm(h) {
   const tk = key(today());
@@ -629,6 +673,9 @@ document.addEventListener('click', e => {
     case 'edit': openForm(find(el.dataset.id)); break;
     case 'toggle':
     case 'calday': toggleDay(el.dataset.id || openId, el.dataset.day); break;
+    case 'inc': bump(el.dataset.id, el.dataset.day, 1); break;
+    case 'dec': bump(el.dataset.id, el.dataset.day, -1); break;
+    case 'calsel': selDay = el.dataset.day; renderDetail(); break;
     case 'calprev': calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); renderDetail(); break;
     case 'calnext': calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); renderDetail(); break;
     case 'ftype': {
