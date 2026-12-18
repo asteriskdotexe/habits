@@ -1,7 +1,7 @@
 {
   "name": "Habits",
   "short_name": "Habits",
-  "description": "Track habits to build and habits to quit.",
+  "description": "Track habits to build and habits to improve.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

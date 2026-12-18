@@ -1,6 +1,6 @@
 // Offline support: always try the network first (so updates show up),
 // and fall back to the saved copy when there is no connection.
-const CACHE = 'habits-v4';
+const CACHE = 'habits-v5';
 const ASSETS = [
   './',
   './index.html',
